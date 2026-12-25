@@ -1,0 +1,86 @@
+# HollowPath Messages (Full MiniMessage + Hex <#RRGGBB> + Legacy &#RRGGBB / &a supported)
+
+prefix: "<gradient:#38ef7d:#11998e><bold>HOLLOWPATH</bold></gradient> <dark_gray>»</dark_gray> "
+
+general:
+  no-permission: "<red>Kamu tidak punya izin untuk perintah ini.</red>"
+  player-only: "<red>Perintah ini hanya bisa dijalankan oleh player.</red>"
+  reloaded: "<green>Konfigurasi, pesan, dan <white><count></white> maze berhasil di-reload!</green>"
+  maze-not-found: "<red>Maze <white><maze></white> tidak ditemukan.</red>"
+  already-in-maze: "<yellow>Kamu sedang berada di dalam maze <white><maze></white>. Gunakan <aqua>/maze leave</aqua> untuk keluar dulu.</yellow>"
+  not-in-maze: "<red>Kamu sedang tidak berada di dalam maze.</red>"
+  maze-disabled: "<red>Maze <white><maze></white> sedang dinonaktifkan.</red>"
+  maze-generating: "<yellow>Maze <white><maze></white> sedang di-generate (<percent>%). Coba lagi beberapa detik lagi...</yellow>"
+  maze-full: "<red>Slot maze <white><maze></white> sedang penuh (<current>/<max>).</red>"
+
+session:
+  joined: "<green>Selamat datang di <white><display_name></white>! Temukan jalan keluar secepat mungkin.</green>"
+  joined-with-keys: "<green>Selamat datang di <white><display_name></white>! Aktifkan <gold><keys_required> kunci</gold> untuk membuka gerbang keluar.</green>"
+  left: "<gray>Kamu telah keluar dari maze <white><display_name></white>.</gray>"
+  key-found: "<gold><bold>KUNCI DITEMUKAN!</bold></gold> <gray>(<yellow><keys_found>/<keys_required></yellow>)</gray>"
+  all-keys-found: "<gradient:#f7971e:#ffd200><bold>GERBANG TERBUKA!</bold></gradient> <green>Semua kunci aktif — segera menuju titik Exit!</green>"
+  exit-locked: "<red>Gerbang Exit masih terkunci! Aktifkan <gold><keys_remaining></gold> kunci lagi di dalam maze.</red>"
+  completed: "<gradient:#38ef7d:#11998e><bold>MAZE SELESAI!</bold></gradient> <gray>Kamu menaklukkan <white><display_name></white> dalam <aqua><time></aqua>!</gray>"
+  new-record: "<gold><bold>REKOR BARU!</bold></gold> <yellow>Waktu terbaik barumu di <white><display_name></white>: <aqua><time></aqua>!</yellow>"
+  shifting-warning: "<red><bold>PERINGATAN!</bold></red> <gray>Dinding labirin mulai bergeser...</gray>"
+  reset-warning: "<yellow>Maze <white><display_name></white> akan di-reset dalam <gold><seconds> detik</gold>!</yellow>"
+  reset-kick: "<yellow>Maze <white><display_name></white> sedang di-reset. Kamu dikembalikan ke lokasi asal.</yellow>"
+  action-disabled: "<red>Aksi ini tidak diperbolehkan di dalam maze.</red>"
+
+hud:
+  actionbar: "<gray>Maze:</gray> <white><display_name></white> <dark_gray>|</dark_gray> <gray>Waktu:</gray> <aqua><time></aqua> <dark_gray>|</dark_gray> <gray>Kunci:</gray> <gold><keys_found>/<keys_required></gold>"
+  bossbar-locked: "<white><display_name></white> <dark_gray>»</dark_gray> <gold>Kunci: <keys_found>/<keys_required></gold> <dark_gray>|</dark_gray> <aqua><time></aqua>"
+  bossbar-unlocked: "<white><display_name></white> <dark_gray>»</dark_gray> <green><bold>EXIT TERBUKA!</bold></green> <dark_gray>|</dark_gray> <aqua><time></aqua>"
+  title-complete: "<gradient:#38ef7d:#11998e><bold>SELESAI!</bold></gradient>"
+  subtitle-complete: "<gray>Waktu:</gray> <aqua><time></aqua>"
+
+admin:
+  regenerating: "<yellow>Memulai regenerasi async untuk maze <white><maze></white> (seed: <aqua><seed></aqua>)...</yellow>"
+  regenerated: "<green>Maze <white><maze></white> selesai di-generate dalam <aqua><ms>ms</aqua> (<white><blocks></white> blok)!</green>"
+  shifted: "<green>Shifting Walls dipicu pada maze <white><maze></white> (<white><changed></white> segmen berubah).</green>"
+  info-header: "<gradient:#38ef7d:#11998e><bold>Info Maze: <maze></bold></gradient>"
+  info-line: "<gray>- <label>:</gray> <white><value></white>"
+
+leaderboard:
+  header: "<gradient:#f7971e:#ffd200><bold>Top 10 Fastest — <display_name></bold></gradient>"
+  entry: "<gold>#<rank></gold> <white><player></white> <dark_gray>—</dark_gray> <aqua><time></aqua> <dark_gray>(<clears>x clear)</dark_gray>"
+  empty: "<gray>Belum ada rekor untuk maze ini.</gray>"
+
+gui:
+  title: "<dark_gray>✦</dark_gray> <gradient:#38ef7d:#11998e><bold>HollowPath Mazes</bold></gradient> <dark_gray>✦</dark_gray>"
+  item-lore:
+    - "<gray><description></gray>"
+    - ""
+    - "<gray>Mode:</gray> <aqua><mode></aqua> <dark_gray>|</dark_gray> <gray>Lantai:</gray> <white><floors></white>"
+    - "<gray>Ukuran:</gray> <white><width>x<length></white> <dark_gray>|</dark_gray> <gray>Kunci:</gray> <gold><keys></gold>"
+    - "<gray>Pemain Aktif:</gray> <green><players></green>"
+    - "<gray>Rekormu:</gray> <yellow><best_time></yellow>"
+    - ""
+    - "<green>▶ Klik untuk masuk!</green>"
+  close-button: "<red><bold>Tutup</bold></red>"
+
+party:
+  created: "<green>Party berhasil dibuat! Undang teman dengan <aqua>/maze party invite <player></aqua>.</green>"
+  already-in-party: "<red>Kamu sudah berada di dalam party.</red>"
+  not-in-party: "<red>Kamu sedang tidak berada di dalam party.</red>"
+  not-leader: "<red>Hanya leader party yang bisa melakukan aksi ini.</red>"
+  party-full: "<red>Party sudah penuh (maksimal <white><max></white> pemain).</red>"
+  player-not-found: "<red>Pemain <white><target></white> tidak online.</red>"
+  cannot-invite-self: "<red>Kamu tidak bisa mengundang dirimu sendiri.</red>"
+  target-in-party: "<red><white><target></white> sudah berada di dalam party lain.</red>"
+  invite-sent: "<green>Undangan party dikirim ke <white><target></white>.</green>"
+  invite-received: "<aqua><leader></aqua> <gray>mengundangmu masuk ke party HollowPath! Ketik <green>/maze party accept</green> dalam <yellow><seconds> detik</yellow>.</gray>"
+  no-invite: "<red>Tidak ada undangan party yang aktif untukmu.</red>"
+  joined: "<green><white><player></white> bergabung ke party! (<yellow><size>/<max></yellow>)</green>"
+  left: "<yellow><white><player></white> keluar dari party.</yellow>"
+  kicked: "<red>Kamu dikeluarkan dari party oleh leader.</red>"
+  kicked-broadcast: "<yellow><white><target></white> dikeluarkan dari party.</yellow>"
+  disbanded: "<red>Party telah dibubarkan oleh leader.</red>"
+  member-in-maze: "<red>Salah satu anggota party (<white><player></white>) sedang berada di dalam maze lain.</red>"
+  only-leader-can-join: "<yellow>Kamu sedang di dalam party. Minta leader (<aqua><leader></aqua>) untuk memulai maze!</yellow>"
+  coop-key-found: "<gold><bold>KUNCI CO-OP!</bold></gold> <white><player></white> <gray>menemukan kunci (<yellow><keys_found>/<keys_required></yellow>)</gray>"
+  coop-completed: "<gradient:#38ef7d:#11998e><bold>CO-OP SELESAI!</bold></gradient> <gray>Party menaklukkan <white><display_name></white> dalam <aqua><time></aqua>!</gray>"
+  info-header: "<gradient:#38ef7d:#11998e><bold>Info Party</bold></gradient>"
+  info-leader: "<gray>Leader:</gray> <gold><leader></gold>"
+  info-members: "<gray>Anggota (<size>/<max>):</gray> <white><members></white>"
+

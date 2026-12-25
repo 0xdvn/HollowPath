@@ -1,0 +1,70 @@
+# Maze Preset: The Backrooms (Shared eerie indoor labyrinth)
+enabled: true
+display-name: "<gradient:#f7971e:#ffd200><bold>The Backrooms</bold></gradient>"
+description: "Lorong kuning tak berujung yang selalu berubah di balik dindingnya."
+icon: OCHRE_FROGLIGHT
+world: "hollowpath_backrooms"
+
+mode: SHARED
+max-players: 30
+auto-reset-minutes: 120
+
+generator:
+  algorithm: PRIMS
+  braid-chance: 0.25
+  cells-x: 17
+  cells-z: 17
+  floors: 1
+  corridor-width: 3
+  wall-height: 4
+  ceiling: true
+  base-y: 64
+  keys-required: 3
+  loot-chests: 10
+
+palette:
+  floor:
+    - SMOOTH_SANDSTONE:70
+    - YELLOW_TERRACOTTA:30
+  wall:
+    - STRIPPED_BIRCH_WOOD:55
+    - YELLOW_CONCRETE_POWDER:25
+    - YELLOW_TERRACOTTA:20
+  wall-base:
+    - BIRCH_PLANKS:100
+  ceiling:
+    - SMOOTH_QUARTZ:85
+    - OCHRE_FROGLIGHT:15
+  accent-light: OCHRE_FROGLIGHT
+  start-block: GOLD_BLOCK
+  exit-block: BEACON
+  key-pedestal: CUT_SANDSTONE
+  stair-block: SANDSTONE_STAIRS
+
+shifting-walls:
+  enabled: true
+  interval-seconds: 75
+  segments-per-shift: 8
+
+world-rules:
+  time: 18000
+  lock-time: true
+  weather-clear: true
+  pvp: false
+  fall-damage: false
+  hunger: false
+  effects: []
+
+loot:
+  min-items: 1
+  max-items: 2
+  items:
+    - "GOLDEN_CARROT:2:6:35"
+    - "EMERALD:2:4:30"
+    - "AMETHYST_SHARD:2:5:20"
+    - "GOLDEN_APPLE:1:1:15"
+
+rewards:
+  commands:
+    - "give <player> gold_ingot 8"
+    - "xp add <player> 350 points"

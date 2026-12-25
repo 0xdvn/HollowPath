@@ -1,0 +1,17 @@
+name: HollowPath
+version: '${version}'
+main: dev.hollowpath.HollowPathPlugin
+description: Standalone multi-world procedural maze engine with async generation, shifting walls, and Java/Bedrock support.
+api-version: '1.21'
+authors:
+  - 0xdvn
+dependencies:
+  server:
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    floodgate:
+      load: BEFORE
+      required: false
+      join-classpath: true

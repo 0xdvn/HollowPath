@@ -1,0 +1,79 @@
+# Maze Preset: Hedge Garden (Shared daytime garden labyrinth)
+enabled: true
+display-name: "<gradient:#56ab2f:#a8e063><bold>Hedge Garden</bold></gradient>"
+description: "Labirin taman hijau yang luas dengan dinding bergeser berkala."
+icon: OAK_LEAVES
+world: "hollowpath_hedge"
+
+# Mode: SHARED (all players share 1 maze with auto-reset) or INSTANCED (private maze per player)
+mode: SHARED
+max-players: 30
+
+# Auto-reset interval in minutes (SHARED mode only, 0 = manual only)
+auto-reset-minutes: 180
+
+# Maze geometry
+generator:
+  # Algorithms: DFS (long corridors), PRIMS (many branches), BRAIDED (loops & alternate paths)
+  algorithm: BRAIDED
+  braid-chance: 0.20
+  # Number of cells (actual block size = cells * cell-size + wall-thickness)
+  cells-x: 15
+  cells-z: 15
+  floors: 1
+  corridor-width: 3
+  wall-height: 5
+  ceiling: false
+  base-y: 64
+  # Special features
+  keys-required: 2
+  loot-chests: 8
+
+palette:
+  floor:
+    - GRASS_BLOCK:60
+    - MOSS_BLOCK:25
+    - COARSE_DIRT:15
+  wall:
+    - OAK_LEAVES:65
+    - AZALEA_LEAVES:20
+    - MOSSY_STONE_BRICKS:15
+  wall-base:
+    - MOSSY_COBBLESTONE:60
+    - STONE_BRICKS:40
+  ceiling:
+    - OAK_LEAVES:100
+  accent-light: LANTERN
+  start-block: EMERALD_BLOCK
+  exit-block: BEACON
+  key-pedestal: CHISELED_STONE_BRICKS
+  stair-block: STONE_BRICK_STAIRS
+
+shifting-walls:
+  enabled: true
+  interval-seconds: 120
+  segments-per-shift: 6
+
+world-rules:
+  time: 6000
+  lock-time: true
+  weather-clear: true
+  pvp: false
+  fall-damage: false
+  hunger: false
+  effects: []
+
+loot:
+  min-items: 1
+  max-items: 3
+  items:
+    - "GOLDEN_APPLE:1:1:15"
+    - "COOKED_BEEF:2:5:35"
+    - "EMERALD:1:3:25"
+    - "EXPERIENCE_BOTTLE:2:6:25"
+    - "IRON_INGOT:2:4:20"
+
+rewards:
+  commands:
+    - "give <player> emerald 5"
+    - "xp add <player> 250 points"

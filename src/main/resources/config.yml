@@ -1,0 +1,33 @@
+# HollowPath Global Configuration
+# Target: Paper / Purpur / Leaf 1.21 - 26.4+ (Java & Bedrock friendly)
+
+settings:
+  # Maximum milliseconds per server tick spent placing/clearing maze blocks.
+  # Keep between 4 and 10 to maintain 20.0 TPS during regeneration.
+  max-millis-per-tick: 6
+
+  # Spacing (in blocks) between instanced maze slots inside an INSTANCED maze world.
+  instance-slot-spacing: 512
+
+  # Interval (in seconds) to check scheduled shared-maze resets.
+  scheduler-check-seconds: 15
+
+  # Fallback world/location if a player's return location is unavailable.
+  fallback-world: world
+
+  # Prefix for auto-generated maze worlds if not specified in mazes/<id>.yml
+  world-prefix: "hollowpath_"
+
+party:
+  # Maximum players allowed in a single co-op party
+  max-size: 4
+  # Invite expiration in seconds
+  invite-timeout-seconds: 60
+
+bedrock:
+  # Automatically show Native Bedrock Forms (Cumulus) to Floodgate players instead of Chest GUI
+  use-native-forms: true
+
+storage:
+  # SQLite file inside plugins/HollowPath/
+  sqlite-file: "data.db"

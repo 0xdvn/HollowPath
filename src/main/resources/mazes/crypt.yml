@@ -1,0 +1,72 @@
+# Maze Preset: Ancient Crypt (Instanced 2-floor dark dungeon labyrinth)
+enabled: true
+display-name: "<gradient:#636fa4:#e8cbc0><bold>Ancient Crypt</bold></gradient>"
+description: "Katakomba gelap 2 lantai — setiap pemain mendapat labirin sendiri!"
+icon: CHISELED_DEEPSLATE
+world: "hollowpath_crypt"
+
+mode: INSTANCED
+max-players: 20
+auto-reset-minutes: 0
+
+generator:
+  algorithm: DFS
+  braid-chance: 0.08
+  cells-x: 11
+  cells-z: 11
+  floors: 2
+  corridor-width: 3
+  wall-height: 4
+  ceiling: true
+  base-y: 64
+  keys-required: 3
+  loot-chests: 6
+
+palette:
+  floor:
+    - DEEPSLATE_BRICKS:50
+    - CRACKED_DEEPSLATE_BRICKS:30
+    - POLISHED_DEEPSLATE:20
+  wall:
+    - DEEPSLATE_TILES:55
+    - CRACKED_DEEPSLATE_TILES:25
+    - COBBLED_DEEPSLATE:20
+  wall-base:
+    - POLISHED_BLACKSTONE_BRICKS:100
+  ceiling:
+    - DEEPSLATE:70
+    - DEEPSLATE_TILES:30
+  accent-light: SOUL_LANTERN
+  start-block: DIAMOND_BLOCK
+  exit-block: SEA_LANTERN
+  key-pedestal: GILDED_BLACKSTONE
+  stair-block: DEEPSLATE_BRICK_STAIRS
+
+shifting-walls:
+  enabled: true
+  interval-seconds: 90
+  segments-per-shift: 4
+
+world-rules:
+  time: 18000
+  lock-time: true
+  weather-clear: true
+  pvp: false
+  fall-damage: false
+  hunger: false
+  effects:
+    - "NIGHT_VISION:0"
+
+loot:
+  min-items: 1
+  max-items: 3
+  items:
+    - "DIAMOND:1:2:15"
+    - "GOLDEN_APPLE:1:2:20"
+    - "EXPERIENCE_BOTTLE:4:8:35"
+    - "GOLD_INGOT:2:5:30"
+
+rewards:
+  commands:
+    - "give <player> diamond 2"
+    - "xp add <player> 500 points"
