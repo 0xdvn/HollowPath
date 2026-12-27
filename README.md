@@ -60,6 +60,11 @@ Additional permission: `hollowpath.admin.bypass` — allows admins (outside acti
 | `%hollowpath_keys%` | Keys found in the current run |
 | `%hollowpath_keys_required%` | Total keys required for the current run |
 | `%hollowpath_players_<id>%` | Active player count in maze `<id>` |
+| `%hollowpath_best_<id>%` | Player's personal best time in maze `<id>` |
+| `%hollowpath_clears_<id>%` | Player's total clears in maze `<id>` |
+| `%hollowpath_top_<id>_<rank>_name%` | Player name at leaderboard rank `1`–`10` |
+| `%hollowpath_top_<id>_<rank>_time%` | Best time at leaderboard rank `1`–`10` |
+| `%hollowpath_top_<id>_<rank>_clears%` | Total clears at leaderboard rank `1`–`10` |
 
 ## Configuration
 

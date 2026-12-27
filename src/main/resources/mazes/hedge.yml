@@ -54,6 +54,15 @@ shifting-walls:
   interval-seconds: 120
   segments-per-shift: 6
 
+atmosphere:
+  exit-gate: true
+  key-proximity-radius: 10
+  exit-beacon-particles: true
+  ambient-sound: "block.amethyst_block.chime"
+  ambient-interval-seconds: 30
+  ambient-volume: 0.35
+  ambient-pitch: 0.85
+
 world-rules:
   time: 6000
   lock-time: true

@@ -16,6 +16,8 @@ public final class ActiveRun {
     private final UUID coopGroupId;
     private final Set<Integer> foundKeyIndices;
     private final BossBar bossBar;
+    private volatile long lastLockedNoticeMillis;
+    private volatile long lastAmbientSoundSec;
 
     public ActiveRun(
             UUID playerUuid,
@@ -34,7 +36,14 @@ public final class ActiveRun {
         this.coopGroupId = coopGroupId;
         this.foundKeyIndices = sharedKeyIndices != null ? sharedKeyIndices : ConcurrentHashMap.newKeySet();
         this.bossBar = bossBar;
+        this.lastAmbientSoundSec = System.currentTimeMillis() / 1000L;
     }
+
+    public long lastLockedNoticeMillis() { return lastLockedNoticeMillis; }
+    public void setLastLockedNoticeMillis(long millis) { this.lastLockedNoticeMillis = millis; }
+
+    public long lastAmbientSoundSec() { return lastAmbientSoundSec; }
+    public void setLastAmbientSoundSec(long sec) { this.lastAmbientSoundSec = sec; }
 
     public UUID playerUuid() { return playerUuid; }
     public String mazeId() { return mazeId; }

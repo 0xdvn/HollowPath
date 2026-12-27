@@ -66,7 +66,7 @@ public final class SqliteStorage implements StorageService {
                         """);
             }
         } catch (Exception ex) {
-            logger.severe("[HollowPath] Failed to initialize SQLite storage: " + ex.getMessage());
+            logger.severe("Failed to initialize SQLite storage: " + ex.getMessage());
         }
     }
 
@@ -130,7 +130,7 @@ public final class SqliteStorage implements StorageService {
                 }
                 return newRecord;
             } catch (SQLException ex) {
-                logger.warning("[HollowPath] SQLite recordCompletion error: " + ex.getMessage());
+                logger.warning("SQLite recordCompletion error: " + ex.getMessage());
                 return false;
             }
         }, executor);
@@ -160,7 +160,7 @@ public final class SqliteStorage implements StorageService {
                     }
                 }
             } catch (SQLException ex) {
-                logger.warning("[HollowPath] SQLite getPlayerRecord error: " + ex.getMessage());
+                logger.warning("SQLite getPlayerRecord error: " + ex.getMessage());
             }
             return Optional.empty();
         }, executor);
@@ -193,7 +193,7 @@ public final class SqliteStorage implements StorageService {
                     }
                 }
             } catch (SQLException ex) {
-                logger.warning("[HollowPath] SQLite getTopRecords error: " + ex.getMessage());
+                logger.warning("SQLite getTopRecords error: " + ex.getMessage());
             }
             return list;
         }, executor);

@@ -19,6 +19,7 @@ public record MazePreset(
         GeneratorSettings generator,
         BlockPalette palette,
         ShiftingSettings shifting,
+        AtmosphereSettings atmosphere,
         WorldRules worldRules,
         LootTable loot,
         RewardSettings rewards
@@ -89,6 +90,16 @@ public record MazePreset(
             boolean enabled,
             int intervalSeconds,
             int segmentsPerShift
+    ) {}
+
+    public record AtmosphereSettings(
+            boolean exitGate,
+            int keyProximityRadius,
+            boolean exitBeaconParticles,
+            String ambientSoundKey,
+            int ambientIntervalSeconds,
+            float ambientVolume,
+            float ambientPitch
     ) {}
 
     public record EffectSpec(PotionEffectType type, int amplifier) {}

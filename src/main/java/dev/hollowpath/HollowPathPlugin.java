@@ -11,13 +11,16 @@ import dev.hollowpath.hook.HollowPathExpansion;
 import dev.hollowpath.listener.MazeProtectionListener;
 import dev.hollowpath.party.PartyManager;
 import dev.hollowpath.session.MazeManager;
+import dev.hollowpath.storage.LeaderboardCache;
 import dev.hollowpath.storage.SqliteStorage;
 import dev.hollowpath.storage.StorageService;
 import dev.hollowpath.world.MazeWorldManager;
 import dev.hollowpath.world.TickBudgetedPlacer;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.io.File;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -28,12 +31,14 @@ public final class HollowPathPlugin extends JavaPlugin {
     private MessageConfig messages;
     private MazePresetLoader presetLoader;
     private StorageService storage;
+    private LeaderboardCache leaderboardCache;
     private PartyManager partyManager;
     private MazeWorldManager worldManager;
     private TickBudgetedPlacer placer;
     private MazeManager mazeManager;
     private MazeMenuGui menuGui;
     private BedrockFormService bedrockFormService;
+    private ScheduledTask cacheRefreshTask;
 
     @Override
     @SuppressWarnings("UnstableApiUsage")
@@ -45,11 +50,12 @@ public final class HollowPathPlugin extends JavaPlugin {
 
         this.storage = new SqliteStorage(new File(getDataFolder(), globalConfig.sqliteFile()), getLogger());
         this.storage.init();
+        this.leaderboardCache = new LeaderboardCache(storage);
 
         this.partyManager = new PartyManager(globalConfig, messages);
         this.worldManager = new MazeWorldManager(getLogger());
         this.placer = new TickBudgetedPlacer(this);
-        this.mazeManager = new MazeManager(this, globalConfig, messages, worldManager, placer, storage, partyManager);
+        this.mazeManager = new MazeManager(this, globalConfig, messages, worldManager, placer, storage, leaderboardCache, partyManager);
         this.menuGui = new MazeMenuGui(this, mazeManager, messages, storage);
 
         // Register listeners
@@ -65,23 +71,35 @@ public final class HollowPathPlugin extends JavaPlugin {
         mazeManager.loadPresets(globalConfig, loaded);
         mazeManager.startTasks();
 
+        // Warm & periodically refresh non-blocking leaderboard cache
+        leaderboardCache.refreshAll(loaded.keySet());
+        this.cacheRefreshTask = Bukkit.getAsyncScheduler().runAtFixedRate(
+                this,
+                task -> leaderboardCache.refreshAll(mazeManager.presets().stream().map(MazePreset::id).toList()),
+                30L, 30L, TimeUnit.SECONDS
+        );
+
         // Optional PlaceholderAPI soft-hook
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new HollowPathExpansion(this).register();
-            getLogger().info("[HollowPath] Hooked into PlaceholderAPI.");
+            getLogger().info("Hooked into PlaceholderAPI.");
         }
 
         // Optional Floodgate Native Bedrock Forms soft-hook
         if (Bukkit.getPluginManager().getPlugin("floodgate") != null) {
             this.bedrockFormService = new BedrockFormService(this);
-            getLogger().info("[HollowPath] Hooked into Floodgate (Native Bedrock Forms enabled).");
+            getLogger().info("Hooked into Floodgate (Native Bedrock Forms enabled).");
         }
 
-        getLogger().info("[HollowPath] Enabled v" + getPluginMeta().getVersion() + " with " + loaded.size() + " maze preset(s).");
+        getLogger().info("Enabled v" + getPluginMeta().getVersion() + " with " + loaded.size() + " maze preset(s).");
     }
 
     @Override
     public void onDisable() {
+        if (cacheRefreshTask != null) {
+            cacheRefreshTask.cancel();
+            cacheRefreshTask = null;
+        }
         if (mazeManager != null) {
             mazeManager.shutdown();
         }
@@ -97,6 +115,8 @@ public final class HollowPathPlugin extends JavaPlugin {
         this.partyManager.updateConfig(globalConfig);
         Map<String, MazePreset> loaded = presetLoader.loadAll(globalConfig);
         mazeManager.loadPresets(globalConfig, loaded);
+        mazeManager.startTasks();
+        leaderboardCache.refreshAll(loaded.keySet());
         return loaded.size();
     }
 
@@ -110,6 +130,7 @@ public final class HollowPathPlugin extends JavaPlugin {
     public GlobalConfig globalConfig() { return globalConfig; }
     public MessageConfig messages() { return messages; }
     public StorageService storage() { return storage; }
+    public LeaderboardCache leaderboardCache() { return leaderboardCache; }
     public PartyManager partyManager() { return partyManager; }
     public MazeManager mazeManager() { return mazeManager; }
     public MazeMenuGui menuGui() { return menuGui; }

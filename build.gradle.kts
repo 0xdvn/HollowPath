@@ -29,6 +29,7 @@ dependencies {
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testImplementation("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+    testImplementation("me.clip:placeholderapi:2.11.6")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

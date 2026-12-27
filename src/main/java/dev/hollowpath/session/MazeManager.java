@@ -7,6 +7,7 @@ import dev.hollowpath.generator.MazeGenerator;
 import dev.hollowpath.generator.MazeLayout;
 import dev.hollowpath.party.MazeParty;
 import dev.hollowpath.party.PartyManager;
+import dev.hollowpath.storage.LeaderboardCache;
 import dev.hollowpath.storage.StorageService;
 import dev.hollowpath.text.TextFormatter;
 import dev.hollowpath.world.MazeWorldManager;
@@ -18,6 +19,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
@@ -29,7 +31,10 @@ import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
+import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -48,6 +53,7 @@ public final class MazeManager {
     private final MazeWorldManager worldManager;
     private final TickBudgetedPlacer placer;
     private final StorageService storage;
+    private final LeaderboardCache leaderboardCache;
     private final PartyManager partyManager;
 
     private final Map<String, MazePreset> presets = new LinkedHashMap<>();
@@ -58,6 +64,7 @@ public final class MazeManager {
 
     private ScheduledTask hudTask;
     private ScheduledTask lifecycleTask;
+    private int hudTickCounter = 0;
 
     public MazeManager(
             Plugin plugin,
@@ -66,6 +73,7 @@ public final class MazeManager {
             MazeWorldManager worldManager,
             TickBudgetedPlacer placer,
             StorageService storage,
+            LeaderboardCache leaderboardCache,
             PartyManager partyManager) {
         this.plugin = plugin;
         this.globalConfig = globalConfig;
@@ -73,6 +81,7 @@ public final class MazeManager {
         this.worldManager = worldManager;
         this.placer = placer;
         this.storage = storage;
+        this.leaderboardCache = leaderboardCache;
         this.partyManager = partyManager;
     }
 
@@ -309,6 +318,7 @@ public final class MazeManager {
                 messages.send(player, "session.joined-with-keys",
                         TextFormatter.parsed("display_name", preset.displayName()),
                         TextFormatter.unparsed("keys_required", req));
+                syncVirtualExitGate(player, run, true);
             } else {
                 messages.send(player, "session.joined",
                         TextFormatter.parsed("display_name", preset.displayName()));
@@ -384,6 +394,9 @@ public final class MazeManager {
         player.spawnParticle(Particle.END_ROD, bx + 0.5, by + 0.5, bz + 0.5, 18, 0.3, 0.3, 0.3, 0.05);
 
         if (run.isCoop()) {
+            if (found >= req) {
+                unlockExitGate(run);
+            }
             for (UUID mateId : run.instance().occupants()) {
                 Player mate = Bukkit.getPlayer(mateId);
                 ActiveRun mateRun = activeRuns.get(mateId);
@@ -392,6 +405,7 @@ public final class MazeManager {
                 mate.playSound(mate.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.2f);
                 if (found >= req) {
                     messages.send(mate, "session.all-keys-found");
+                    mate.playSound(mate.getLocation(), Sound.BLOCK_IRON_DOOR_OPEN, 1.0f, 0.85f);
                     mate.playSound(mate.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.0f);
                 } else {
                     messages.send(mate, "party.coop-key-found",
@@ -404,7 +418,9 @@ public final class MazeManager {
         } else {
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.2f);
             if (found >= req) {
+                unlockExitGate(run);
                 messages.send(player, "session.all-keys-found");
+                player.playSound(player.getLocation(), Sound.BLOCK_IRON_DOOR_OPEN, 1.0f, 0.85f);
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.0f);
             } else {
                 messages.send(player, "session.key-found",
@@ -423,9 +439,13 @@ public final class MazeManager {
             return;
 
         if (!run.isExitUnlocked()) {
-            int rem = run.keysRequired() - run.keysFound();
-            messages.send(player, "session.exit-locked", TextFormatter.unparsed("keys_remaining", rem));
-            player.playSound(player.getLocation(), Sound.BLOCK_IRON_DOOR_CLOSE, 0.8f, 0.8f);
+            long now = System.currentTimeMillis();
+            if (now - run.lastLockedNoticeMillis() >= 3000L) {
+                run.setLastLockedNoticeMillis(now);
+                int rem = run.keysRequired() - run.keysFound();
+                messages.send(player, "session.exit-locked", TextFormatter.unparsed("keys_remaining", rem));
+                player.playSound(player.getLocation(), Sound.BLOCK_IRON_DOOR_CLOSE, 0.8f, 0.8f);
+            }
             return;
         }
 
@@ -487,9 +507,10 @@ public final class MazeManager {
                         t -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), resolved));
             }
 
-            // Persist to SQLite async
+            // Persist to SQLite async and refresh leaderboard cache
             storage.recordCompletion(player.getUniqueId(), player.getName(), preset.id(), elapsed)
                     .thenAccept(isNewRecord -> {
+                        leaderboardCache.invalidatePlayer(player.getUniqueId(), preset.id());
                         if (isNewRecord && player.isOnline()) {
                             player.getScheduler().run(plugin, t -> messages.send(player, "session.new-record",
                                     TextFormatter.parsed("display_name", preset.displayName()),
@@ -556,7 +577,7 @@ public final class MazeManager {
                                     (System.currentTimeMillis() / 1000L) + preset.autoResetMinutes() * 60L);
                         }
                         plugin.getLogger()
-                                .info("[HollowPath] Generated maze '" + preset.id() + "' (slot " + inst.slotIndex()
+                                .info("Generated maze '" + preset.id() + "' (slot " + inst.slotIndex()
                                         + ", seed=" + seed + ", " + result.blocksPlaced() + " blocks in "
                                         + result.elapsedMillis() + "ms)");
                         if (callback != null) {
@@ -654,6 +675,8 @@ public final class MazeManager {
 
     private void tickHudAndShifts() {
         long nowSec = System.currentTimeMillis() / 1000L;
+        hudTickCounter++;
+        boolean doAtmosphereTick = (hudTickCounter % 2 == 0);
 
         for (ActiveRun run : activeRuns.values()) {
             Player p = Bukkit.getPlayer(run.playerUuid());
@@ -662,8 +685,14 @@ public final class MazeManager {
             updatePlayerHud(p, run);
 
             // Keep configured world effects refreshed
-            if (!run.instance().preset().worldRules().effects().isEmpty()) {
-                applyMazeEffects(p, run.instance().preset());
+            MazePreset preset = run.instance().preset();
+            if (!preset.worldRules().effects().isEmpty()) {
+                applyMazeEffects(p, preset);
+            }
+
+            // Atmosphere: key proximity hints, exit beacon, virtual gate sync, ambient audio
+            if (doAtmosphereTick) {
+                tickPlayerAtmosphere(p, run, nowSec);
             }
 
             // Check if player is standing on the exit pad
@@ -686,6 +715,102 @@ public final class MazeManager {
                 checkAndShift(inst, nowSec);
             }
         }
+    }
+
+    private void tickPlayerAtmosphere(Player player, ActiveRun run, long nowSec) {
+        MazeInstance inst = run.instance();
+        MazePreset.AtmosphereSettings atm = inst.preset().atmosphere();
+        Location pLoc = player.getLocation();
+
+        // 1. Key proximity shimmer + soft chime for unfound keys
+        int proxRadius = atm.keyProximityRadius();
+        if (proxRadius > 0 && !run.isExitUnlocked()) {
+            double maxDistSq = (double) proxRadius * proxRadius;
+            List<TickBudgetedPlacer.BlockPos> keys = inst.keyLeverBlocks();
+            double closestSq = Double.MAX_VALUE;
+            for (int i = 0; i < keys.size(); i++) {
+                if (run.foundKeyIndices().contains(i)) continue;
+                TickBudgetedPlacer.BlockPos kp = keys.get(i);
+                double dx = (kp.x() + 0.5) - pLoc.getX();
+                double dy = (kp.y() + 0.5) - pLoc.getY();
+                double dz = (kp.z() + 0.5) - pLoc.getZ();
+                double distSq = dx * dx + dy * dy + dz * dz;
+                if (distSq <= maxDistSq) {
+                    player.spawnParticle(Particle.END_ROD, kp.x() + 0.5, kp.y() + 0.6, kp.z() + 0.5, 4, 0.25, 0.35, 0.25, 0.01);
+                    if (distSq < closestSq) {
+                        closestSq = distSq;
+                    }
+                }
+            }
+            if (closestSq <= maxDistSq) {
+                float closeness = (float) Math.clamp(1.0 - (Math.sqrt(closestSq) / proxRadius), 0.15, 0.85);
+                player.playSound(pLoc, Sound.BLOCK_AMETHYST_CLUSTER_STEP, closeness * 0.55f, 1.35f);
+            }
+        }
+
+        // 2. Exit beacon particles & SHARED virtual gate sync
+        TickBudgetedPlacer.BlockPos exit = inst.exitPadBlock();
+        if (exit != null) {
+            if (atm.exitBeaconParticles() && run.isExitUnlocked()) {
+                double dx = (exit.x() + 0.5) - pLoc.getX();
+                double dz = (exit.z() + 0.5) - pLoc.getZ();
+                if (dx * dx + dz * dz <= 1600.0) {
+                    for (int dy = 1; dy <= 5; dy++) {
+                        player.spawnParticle(Particle.HAPPY_VILLAGER, exit.x() + 0.5, exit.y() + dy, exit.z() + 0.5, 2, 0.18, 0.2, 0.18, 0.0);
+                    }
+                }
+            }
+            if (atm.exitGate() && inst.preset().mode() == MazePreset.MazeMode.SHARED && !run.isExitUnlocked()) {
+                syncVirtualExitGate(player, run, true);
+            }
+        }
+
+        // 3. Theme ambient soundscape
+        String soundKey = atm.ambientSoundKey();
+        if (soundKey != null && !soundKey.isBlank() && nowSec - run.lastAmbientSoundSec() >= atm.ambientIntervalSeconds()) {
+            run.setLastAmbientSoundSec(nowSec);
+            Sound sound = resolveSound(soundKey);
+            if (sound != null) {
+                player.playSound(pLoc, sound, atm.ambientVolume(), atm.ambientPitch());
+            }
+        }
+    }
+
+    private void unlockExitGate(ActiveRun run) {
+        MazeInstance inst = run.instance();
+        if (!inst.preset().atmosphere().exitGate()) return;
+        TickBudgetedPlacer.BlockPos exit = inst.exitPadBlock();
+        if (exit == null) return;
+
+        if (inst.preset().mode() == MazePreset.MazeMode.INSTANCED) {
+            World w = inst.world();
+            w.getBlockAt(exit.x(), exit.y() + 1, exit.z()).setType(Material.AIR, false);
+            w.getBlockAt(exit.x(), exit.y() + 2, exit.z()).setType(Material.AIR, false);
+            w.spawnParticle(Particle.CLOUD, exit.x() + 0.5, exit.y() + 1.5, exit.z() + 0.5, 20, 0.35, 0.6, 0.35, 0.05);
+        } else {
+            Player p = Bukkit.getPlayer(run.playerUuid());
+            if (p != null && p.isOnline()) {
+                syncVirtualExitGate(p, run, false);
+                p.spawnParticle(Particle.CLOUD, exit.x() + 0.5, exit.y() + 1.5, exit.z() + 0.5, 20, 0.35, 0.6, 0.35, 0.05);
+            }
+        }
+    }
+
+    private void syncVirtualExitGate(Player player, ActiveRun run, boolean locked) {
+        MazeInstance inst = run.instance();
+        if (!inst.preset().atmosphere().exitGate() || inst.preset().mode() != MazePreset.MazeMode.SHARED) return;
+        TickBudgetedPlacer.BlockPos exit = inst.exitPadBlock();
+        if (exit == null) return;
+        var blockData = (locked ? Material.IRON_BARS : Material.AIR).createBlockData();
+        player.sendBlockChange(new Location(inst.world(), exit.x(), exit.y() + 1, exit.z()), blockData);
+        player.sendBlockChange(new Location(inst.world(), exit.x(), exit.y() + 2, exit.z()), blockData);
+    }
+
+    private static Sound resolveSound(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        String keyStr = raw.trim().toLowerCase(Locale.ROOT);
+        NamespacedKey key = keyStr.contains(":") ? NamespacedKey.fromString(keyStr) : NamespacedKey.minecraft(keyStr);
+        return key != null ? Registry.SOUNDS.get(key) : null;
     }
 
     private void checkAndShift(MazeInstance inst, long nowSec) {

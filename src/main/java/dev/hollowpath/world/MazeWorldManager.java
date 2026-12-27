@@ -30,7 +30,7 @@ public final class MazeWorldManager {
         String worldName = preset.worldName();
         World world = Bukkit.getWorld(worldName);
         if (world == null) {
-            logger.info("[HollowPath] Creating/loading maze world '" + worldName + "' for preset '" + preset.id() + "'...");
+            logger.info("Creating/loading maze world '" + worldName + "' for preset '" + preset.id() + "'...");
             WorldCreator creator = new WorldCreator(worldName)
                     .environment(World.Environment.NORMAL)
                     .type(WorldType.FLAT)

@@ -46,6 +46,15 @@ shifting-walls:
   interval-seconds: 75
   segments-per-shift: 8
 
+atmosphere:
+  exit-gate: true
+  key-proximity-radius: 12
+  exit-beacon-particles: true
+  ambient-sound: "ambient.soul_sand_valley.mood"
+  ambient-interval-seconds: 20
+  ambient-volume: 0.5
+  ambient-pitch: 0.75
+
 world-rules:
   time: 18000
   lock-time: true

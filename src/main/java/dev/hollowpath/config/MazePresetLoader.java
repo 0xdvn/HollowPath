@@ -50,7 +50,7 @@ public final class MazePresetLoader {
                 MazePreset preset = loadOne(id, YamlConfiguration.loadConfiguration(file), globalConfig);
                 result.put(id, preset);
             } catch (Exception ex) {
-                logger.warning("[HollowPath] Failed to load maze preset '" + file.getName() + "': " + ex.getMessage());
+                logger.warning("Failed to load maze preset '" + file.getName() + "': " + ex.getMessage());
             }
         }
         return result;
@@ -104,6 +104,17 @@ public final class MazePresetLoader {
                 Math.clamp(s != null ? s.getInt("segments-per-shift", 5) : 5, 1, 30)
         );
 
+        ConfigurationSection atm = y.getConfigurationSection("atmosphere");
+        MazePreset.AtmosphereSettings atmosphere = new MazePreset.AtmosphereSettings(
+                atm == null || atm.getBoolean("exit-gate", true),
+                Math.clamp(atm != null ? atm.getInt("key-proximity-radius", 10) : 10, 0, 32),
+                atm == null || atm.getBoolean("exit-beacon-particles", true),
+                atm != null ? atm.getString("ambient-sound", "") : "",
+                Math.max(5, atm != null ? atm.getInt("ambient-interval-seconds", 25) : 25),
+                (float) Math.clamp(atm != null ? atm.getDouble("ambient-volume", 0.45) : 0.45, 0.0, 2.0),
+                (float) Math.clamp(atm != null ? atm.getDouble("ambient-pitch", 0.9) : 0.9, 0.5, 2.0)
+        );
+
         ConfigurationSection wr = y.getConfigurationSection("world-rules");
         List<MazePreset.EffectSpec> effects = new ArrayList<>();
         if (wr != null) {
@@ -150,7 +161,7 @@ public final class MazePresetLoader {
 
         return new MazePreset(
                 id, enabled, displayName, description, icon, worldName,
-                mode, maxPlayers, autoResetMinutes, gen, palette, shifting, rules, loot, rewards
+                mode, maxPlayers, autoResetMinutes, gen, palette, shifting, atmosphere, rules, loot, rewards
         );
     }
 

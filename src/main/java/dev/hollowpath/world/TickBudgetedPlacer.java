@@ -194,6 +194,14 @@ public final class TickBudgetedPlacer {
         ops.add(new BlockOp(exitX, exitY, exitZ, pal.exitBlock(), false, false, null));
         BlockPos exitPadBlock = new BlockPos(exitX, exitY, exitZ);
 
+        // Physical locked Exit Gate for INSTANCED mazes (SHARED uses per-player virtual gate)
+        if (preset.mode() == MazePreset.MazeMode.INSTANCED
+                && preset.atmosphere().exitGate()
+                && !layout.keyCells().isEmpty()) {
+            ops.add(new BlockOp(exitX, exitY + 1, exitZ, Material.IRON_BARS, false, false, null));
+            ops.add(new BlockOp(exitX, exitY + 2, exitZ, Material.IRON_BARS, false, false, null));
+        }
+
         List<BlockPos> keyLeverBlocks = new ArrayList<>();
         for (MazeLayout.CellPos kc : layout.keyCells()) {
             int kx = originX + layout.cellCenterLocalX(kc.x());

@@ -47,6 +47,15 @@ shifting-walls:
   interval-seconds: 90
   segments-per-shift: 4
 
+atmosphere:
+  exit-gate: true
+  key-proximity-radius: 10
+  exit-beacon-particles: true
+  ambient-sound: "ambient.cave"
+  ambient-interval-seconds: 22
+  ambient-volume: 0.55
+  ambient-pitch: 0.85
+
 world-rules:
   time: 18000
   lock-time: true
